@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Daily Learning</title>
+
+<!-- Excel ဖိုင်ဖတ်ရန် SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 24px;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(135deg, #eff6ff, #ffffff, #dbeafe);
+        color: #172033;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .header h1 {
+        margin: 0 0 8px;
+        color: #1d4ed8;
+        font-size: 34px;
+    }
+
+    .header p {
+        margin: 0;
+        color: #64748b;
+    }
+
+    .card {
+        background: rgba(255,255,255,.82);
+        border: 1px solid #dbeafe;
+        border-radius: 22px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(37,99,235,.12);
+        backdrop-filter: blur(6px);
+    }
+
+    .upload-area {
+        border: 2px dashed #93c5fd;
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+        background: #f8fbff;
+    }
+
+    input[type="file"] {
+        display: none;
+    }
+
+    .upload-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .upload-btn:hover { background: #1d4ed8; }
+
+    .file-name {
+        margin-top: 10px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .controls {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .search {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        outline: none;
+        font-size: 15px;
+    }
+
+    .search:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    .btn {
+        border: none;
+        padding: 13px 17px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        background: #2563eb;
+        color: white;
+    }
+
+    .btn.secondary {
+        background: #e0ecff;
+        color: #1d4ed8;
+    }
+
+    .btn:hover { opacity: .9; }
+
+    .stats {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-top: 15px;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th {
+        background: #eff6ff;
+        color: #1e40af;
+        text-align: left;
+        padding: 13px;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 12px 13px;
+        border-top: 1px solid #eef2f7;
+        vertical-align: middle;
+    }
+
+    tr:hover td { background: #f8fbff; }
+
+    .word-btn {
+        border: none;
+        background: transparent;
+        color: #1d4ed8;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 5px 8px;
+        border-radius: 8px;
+    }
+
+    .word-btn:hover {
+        background: #dbeafe;
+    }
+
+    .speaker {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        margin-left: 5px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        background: #e0ecff;
+        font-size: 16px;
+    }
+
+    .pronunciation {
+        color: #2563eb;
+        font-weight: 600;
+    }
+
+    .meaning {
+        color: #334155;
+    }
+
+    .example {
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 35px;
+        color: #64748b;
+    }
+
+    .daily-card {
+        display: none;
+    }
+
+    .daily-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+    }
+
+    .daily-item {
+        padding: 18px;
+        border-radius: 16px;
+        background: #f8fbff;
+        border: 1px solid #dbeafe;
+    }
+
+    .daily-word {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1d4ed8;
+        cursor: pointer;
+    }
+
+    .daily-meaning {
+        margin-top: 8px;
+        color: #475569;
+    }
+
+    @media (max-width: 750px) {
+        body { padding: 12px; }
+        .header h1 { font-size: 28px; }
+        .controls { grid-template-columns: 1fr; }
+        .card { padding: 15px; }
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>📚 English Daily Learning</h1>
+        <p>Excel ထဲက English words တွေကို နေ့တိုင်း လေ့လာပြီး အသံထွက်နားထောင်နိုင်ပါတယ်</p>
+    </div>
+
+    <div class="card">
+        <div class="upload-area">
+            <label for="excelFile" class="upload-btn">📁 Upload Excel File</label>
+            <input id="excelFile" type="file" accept=".xlsx,.xls,.csv">
+            <div id="fileName" class="file-name">Excel file တင်ပါ</div>
+        </div>
+    </div>
+
+    <div class="card daily-card" id="dailyCard">
+        <h2>🌟 Today's Words</h2>
+        <p>Word ကိုနှိပ်ရင် အသံထွက်ဖတ်ပေးပါမယ်။</p>
+        <div id="dailyList" class="daily-list"></div>
+    </div>
+
+    <div class="card" id="mainCard" style="display:none;">
+        <div class="controls">
+            <input id="searchInput" class="search"
+                   placeholder="🔎 Search Word / Meaning / Example...">
+            <button class="btn" onclick="speakSelected()">🔊 Speak</button>
+            <button class="btn secondary" onclick="showDailyWords()">🎯 Daily</button>
+        </div>
+
+        <div class="stats">
+            <span>Total: <b id="totalCount">0</b></span>
+            <span>Showing: <b id="showingCount">0</b></span>
+            <span>💡 Word ကိုနှိပ်ပြီး အသံထွက်နားထောင်ပါ</span>
+        </div>
+
+        <br>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Word 🔊</th>
+                        <th>Myanmar Meaning</th>
+                        <th>အသံထွက်</th>
+                        <th>Real-life Example</th>
+                    </tr>
+                </thead>
+                <tbody id="wordTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let allWords = [];
+let selectedWord = "";
+
+// Excel upload
+document.getElementById("excelFile").addEventListener("change", function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    document.getElementById("fileName").textContent = "📄 " + file.name;
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        try {
+            const data = new Uint8Array(event.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+
+            const sheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+
+            const rows = XLSX.utils.sheet_to_json(sheet, {
+                defval: "",
+                raw: false
+            });
+
+            allWords = rows.map((row, index) => ({
+                no: row["No"] || index + 1,
+                word: String(row["Word"] || "").trim(),
+                meaning: String(row["Myanmar Meaing "] || row["Myanmar Meaning"] || "").trim(),
+                pronunciation: String(row["အသံထွက်"] || "").trim(),
+                example: String(row["Real-life example"] || "").trim()
+            })).filter(item => item.word);
+
+            document.getElementById("mainCard").style.display = "block";
+            document.getElementById("dailyCard").style.display = "block";
+
+            document.getElementById("totalCount").textContent = allWords.length;
+
+            renderTable(allWords);
+            showDailyWords();
+
+        } catch (error) {
+            alert("Excel file ဖတ်ရာတွင် error ဖြစ်နေပါတယ်။\n" + error.message);
+        }
+    };
+
+    reader.readAsArrayBuffer(file);
+});
+
+// Table ပြရန်
+function renderTable(list) {
+    const tbody = document.getElementById("wordTable");
+
+    if (!list.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">မတွေ့ပါ</td>
+            </tr>
+        `;
+        document.getElementById("showingCount").textContent = 0;
+        return;
+    }
+
+    tbody.innerHTML = list.map(item => `
+        <tr>
+            <td>${escapeHtml(item.no)}</td>
+
+            <td>
+                <button class="word-btn"
+                    onclick="speakWord('${escapeJs(item.word)}')"
+                    title="Click to pronounce">
+                    ${escapeHtml(item.word)}
+                </button>
+
+                <button class="speaker"
+                    onclick="speakWord('${escapeJs(item.word)}')"
+                    title="Listen">
+                    🔊
+                </button>
+            </td>
+
+            <td class="meaning">${escapeHtml(item.meaning)}</td>
+
+            <td class="pronunciation">${escapeHtml(item.pronunciation)}</td>
+
+            <td class="example">${escapeHtml(item.example)}</td>
+        </tr>
+    `).join("");
+
+    document.getElementById("showingCount").textContent = list.length;
+}
+
+// Search
+document.getElementById("searchInput").addEventListener("input", function() {
+    const q = this.value.toLowerCase().trim();
+
+    if (!q) {
+        renderTable(allWords);
+        return;
+    }
+
+    const filtered = allWords.filter(item =>
+        item.word.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q) ||
+        item.pronunciation.toLowerCase().includes(q) ||
+        item.example.toLowerCase().includes(q)
+    );
+
+    renderTable(filtered);
+});
+
+// English အသံထွက်
+function speakWord(word) {
+    if (!word) return;
+
+    selectedWord = word;
+
+    if (!("speechSynthesis" in window)) {
+        alert("ဒီ browser မှာ Text-to-Speech မထောက်ပံ့ပါ။");
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+    utterance.rate = 0.75;
+    utterance.pitch = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+    const englishVoice = voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith("en-us")
+    ) || voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith("en")
+    );
+
+    if (englishVoice) utterance.voice = englishVoice;
+
+    window.speechSynthesis.speak(utterance);
+}
+
+function speakSelected() {
+    if (selectedWord) {
+        speakWord(selectedWord);
+    } else {
+        alert("အရင်ဆုံး Word တစ်လုံးကို နှိပ်ပါ။");
+    }
+}
+
+// Daily random words 20
+function showDailyWords() {
+    if (!allWords.length) return;
+
+    const shuffled = [...allWords].sort(() => Math.random() - 0.5);
+    const daily = shuffled.slice(0, Math.min(20, shuffled.length));
+
+    const list = document.getElementById("dailyList");
+
+    list.innerHTML = daily.map(item => `
+        <div class="daily-item">
+            <div class="daily-word"
+                 onclick="speakWord('${escapeJs(item.word)}')">
+                ${escapeHtml(item.word)} 🔊
+            </div>
+            <div class="pronunciation">${escapeHtml(item.pronunciation)}</div>
+            <div class="daily-meaning">${escapeHtml(item.meaning)}</div>
+        </div>
+    `).join("");
+}
+
+// HTML safe
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// JavaScript string safe
+function escapeJs(value) {
+    return String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, "\\r")
+        .replace(/\n/g, "\\n");
+}
+
+// Browser မှာ voices load နောက်ကျနိုင်လို့
+if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = function() {};
+}
+</script>
+
+</body>
+</html>
